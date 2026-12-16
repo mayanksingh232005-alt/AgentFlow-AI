@@ -26,10 +26,17 @@ app = FastAPI(
     version="2.0.0"
 )
 
+
 # Persistent workflow history (SQLite)
 BASE_DIR = Path(__file__).resolve().parent
-DB_PATH = BASE_DIR / "agentflow.db"
+
+if os.getenv("VERCEL"):
+    DB_PATH = Path("/tmp/agentflow.db")
+else:
+    DB_PATH = BASE_DIR / "agentflow.db"
+
 MAX_RUNS = 100
+
 
 
 def get_db_connection():
