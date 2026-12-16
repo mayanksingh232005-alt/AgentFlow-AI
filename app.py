@@ -1,5 +1,6 @@
 import os
 import json
+import httpx
 import re
 import uuid
 import sqlite3
@@ -1573,3 +1574,27 @@ def health():
         "service": "AgentFlow AI",
         "version": "2.0.0"
     }
+
+@app.get("/api/diagnose-groq")
+async def diagnose_groq():
+    if not GROQ_API_KEY:
+        return {"status": "error", "reason": "GROQ_API_KEY is missing"}
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            response = await client.get(
+                "https://api.groq.com/openai/v1/models",
+                headers={"Authorization": f"Bearer {GROQ_API_KEY}"}
+            )
+
+        return {
+            "status": "success" if response.status_code == 200 else "error",
+            "http_status": response.status_code
+        }
+
+    except Exception as exc:
+        return {
+            "status": "error",
+            "error_type": type(exc).__name__,
+            "message": str(exc)[:300]
+        }
