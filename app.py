@@ -1,9 +1,7 @@
-
 from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from pydantic import BaseModel, Field
 from datetime import datetime, timezone
-from typing import List
 import uuid
 
 app = FastAPI(
@@ -26,78 +24,58 @@ class GoalRequest(BaseModel):
 
 
 def plan_goal(goal: str):
-    """Convert a user goal into an explainable workflow."""
-
     text = goal.strip().lower()
 
     if any(word in text for word in ["research", "compare", "find", "analyze"]):
         tasks = [
-            ("Understand the request",
-             "Identify objectives, constraints and expected output."),
-            ("Break down the work",
-             "Create focused research and analysis subtasks."),
-            ("Prepare findings",
-             "Organize information into a structured result."),
-            ("Quality check",
-             "Review completeness, consistency and missing information.")
+            ("Understand the request", "Identify objectives, constraints and expected output."),
+            ("Break down the work", "Create focused research and analysis subtasks."),
+            ("Prepare findings", "Organize information into a structured result."),
+            ("Quality check", "Review completeness, consistency and missing information.")
         ]
 
     elif any(word in text for word in ["email", "message", "reply", "draft"]):
         tasks = [
-            ("Understand communication goal",
-             "Identify recipient, purpose and tone."),
-            ("Prepare draft",
-             "Create content according to the requested objective."),
-            ("Review message",
-             "Check clarity, tone and completeness."),
-            ("Approval checkpoint",
-             "Ask the user to review before any external communication.")
+            ("Understand communication goal", "Identify recipient, purpose and tone."),
+            ("Prepare draft", "Create content according to the requested objective."),
+            ("Review message", "Check clarity, tone and completeness."),
+            ("Approval checkpoint", "Ask the user to review before any external communication.")
         ]
 
     elif any(word in text for word in ["report", "document", "summary", "write"]):
         tasks = [
-            ("Define deliverable",
-             "Identify audience, format and key requirements."),
-            ("Create outline",
-             "Organize the content into logical sections."),
-            ("Prepare first draft",
-             "Generate a structured draft."),
-            ("Validate output",
-             "Review structure, accuracy and completeness.")
+            ("Define deliverable", "Identify audience, format and key requirements."),
+            ("Create outline", "Organize the content into logical sections."),
+            ("Prepare first draft", "Generate a structured draft."),
+            ("Validate output", "Review structure, accuracy and completeness.")
         ]
 
     else:
         tasks = [
-            ("Interpret objective",
-             "Convert the goal into clear success criteria."),
-            ("Plan workflow",
-             "Divide the objective into ordered tasks."),
-            ("Execute safe steps",
-             "Process safe internal demonstration tasks."),
-            ("Review result",
-             "Check the result against the original objective.")
+            ("Interpret objective", "Convert the goal into clear success criteria."),
+            ("Plan workflow", "Divide the objective into ordered tasks."),
+            ("Execute safe steps", "Process safe internal demonstration tasks."),
+            ("Review result", "Check the result against the original objective.")
         ]
 
     return [
         {
-            "id": index + 1,
+            "id": i + 1,
             "title": title,
-            "description": description,
+            "description": desc,
             "status": "planned"
         }
-        for index, (title, description) in enumerate(tasks)
+        for i, (title, desc) in enumerate(tasks)
     ]
 
 
 def execute_plan(goal: str, plan: list):
-    """Simulate safe internal execution. No external action is performed."""
-
     approval_required = any(
-        keyword in goal.lower()
-        for keyword in SENSITIVE_KEYWORDS
+        word in goal.lower()
+        for word in SENSITIVE_KEYWORDS
     )
 
-    execution_log = []
+    logs = []
 
     for task in plan:
         if approval_required and task["title"] == "Approval checkpoint":
@@ -105,19 +83,16 @@ def execute_plan(goal: str, plan: list):
         else:
             task["status"] = "completed"
 
-        execution_log.append({
+        logs.append({
             "step": task["title"],
             "status": task["status"],
             "message": task["description"]
         })
 
     return {
-        "summary": (
-            "Workflow prepared successfully. "
-            "Sensitive external actions are not performed automatically."
-        ),
+        "summary": "Workflow prepared successfully. Sensitive external actions are not performed automatically.",
         "approval_required": approval_required,
-        "execution_log": execution_log,
+        "execution_log": logs,
         "safety_note": (
             "User approval is required before sensitive actions."
             if approval_required
@@ -128,186 +103,1074 @@ def execute_plan(goal: str, plan: list):
 
 @app.get("/", response_class=HTMLResponse)
 def home():
-    return """
+    return r"""
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AgentFlow AI</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080d19">
+
+<title>AgentFlow AI — Workflow Studio</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
+:root{
+--bg:#080d19;
+--panel:#101a2b;
+--line:rgba(151,174,211,.14);
+--text:#edf4ff;
+--muted:#91a2bd;
+--blue:#7895ff;
+--cyan:#51d5e5;
+--green:#55d6a0;
+--amber:#f4bd67
+}
+
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#0b1020;color:#edf2ff;
- font:16px Arial,sans-serif
+margin:0;
+background:radial-gradient(ellipse at 70% -10%,rgba(72,110,220,.2),transparent 38%),var(--bg);
+color:var(--text);
+font-family:"DM Sans",sans-serif;
+min-height:100vh
 }
-.wrap{max-width:980px;margin:40px auto;padding:20px}
-.tag{color:#9caeff;font-weight:bold;letter-spacing:2px}
-h1{font-size:42px;margin:12px 0}
-p{color:#b9c3dc;line-height:1.6}
-.panel{
- background:#141d33;border:1px solid #293756;
- border-radius:18px;padding:24px;margin-top:24px
+
+button,textarea{font:inherit}
+
+.app{
+display:flex;
+min-height:100vh
 }
-textarea{
- width:100%;min-height:120px;background:#0b1326;
- color:white;border:1px solid #3b4b70;
- border-radius:10px;padding:14px;font-size:16px
+
+.sidebar{
+width:245px;
+position:fixed;
+inset:0 auto 0 0;
+background:#0a1220;
+border-right:1px solid var(--line);
+padding:25px 17px;
+display:flex;
+flex-direction:column
 }
-button{
- background:#748cff;color:#081024;border:0;
- border-radius:10px;padding:13px 20px;
- font-weight:bold;cursor:pointer;margin-top:12px
+
+.brand{
+display:flex;
+align-items:center;
+gap:11px;
+padding:2px 8px 36px
 }
-button:disabled{opacity:.6;cursor:wait}
-.card{
- background:#0e172b;border:1px solid #293756;
- border-radius:12px;padding:16px;margin:12px 0
+
+.logo{
+height:38px;
+width:38px;
+border-radius:12px;
+background:linear-gradient(135deg,#829aff,#4bd2df);
+display:grid;
+place-items:center;
+color:#071321;
+font-size:21px;
+font-weight:700;
+box-shadow:0 8px 25px #527cff44
 }
+
+.brand b{font:700 17px "Space Grotesk"}
+.brand span{color:var(--cyan)}
+
+.nav-label{
+font-size:10px;
+letter-spacing:1.7px;
+color:#60718d;
+padding:10px 12px;
+text-transform:uppercase
+}
+
+.nav{display:grid;gap:6px}
+
+.nav button{
+border:1px solid transparent;
+background:none;
+color:#91a1ba;
+text-align:left;
+padding:12px;
+border-radius:10px;
+display:flex;
+gap:12px;
+align-items:center;
+font-size:13px
+}
+
+.nav button:hover,
+.nav button.active{
+background:#718cff19;
+border-color:#718cff30;
+color:#edf4ff
+}
+
+.nav button.active i{color:var(--cyan)}
+.nav i{font-style:normal;width:18px;text-align:center;font-size:16px}
+
+.side-bottom{
+margin-top:auto;
+border:1px solid var(--line);
+background:#111d30;
+border-radius:12px;
+padding:14px;
+font-size:12px
+}
+
+.online{color:#a5f0ce;font-weight:700}
+
+.online:before{
+content:"";
+display:inline-block;
+width:7px;
+height:7px;
+background:var(--green);
+border-radius:50%;
+margin-right:8px;
+box-shadow:0 0 10px var(--green)
+}
+
+.side-bottom p{
+font-size:10px;
+line-height:1.6;
+color:var(--muted);
+margin:8px 0 0
+}
+
+main{
+margin-left:245px;
+width:calc(100% - 245px);
+padding:0 42px 40px
+}
+
+.top{
+height:72px;
+border-bottom:1px solid var(--line);
+display:flex;
+align-items:center;
+justify-content:space-between;
+color:var(--muted);
+font-size:12px
+}
+
+.top strong{color:var(--text)}
+
 .pill{
- display:inline-block;padding:6px 10px;
- border-radius:20px;background:#20345c;
- color:#b9caff;font-size:12px;margin-right:5px
+border:1px solid #55d6a033;
+color:#a5f0ce;
+background:#55d6a010;
+padding:7px 11px;
+border-radius:30px;
+font-size:10px
 }
-.small{font-size:13px;color:#98a8c8}
-#result{margin-top:20px;line-height:1.7}
-.step{border-left:3px solid #748cff;padding:10px 14px;margin:12px 0}
-.status{color:#9caeff;font-size:13px}
-.error{color:#ff9b9b}
+
+.content{max-width:1180px;margin:auto}
+
+.hero{padding:42px 0 25px}
+
+.eyebrow{
+font-size:10px;
+letter-spacing:2px;
+color:var(--cyan);
+font-weight:700
+}
+
+h1,h2,h3{font-family:"Space Grotesk"}
+
+h1{
+font-size:clamp(31px,4vw,44px);
+letter-spacing:-1.6px;
+line-height:1.12;
+margin:12px 0 9px
+}
+
+.gradient{
+background:linear-gradient(90deg,#f2f6ff,#a6baff 60%,#5ad9e5);
+color:transparent;
+background-clip:text
+}
+
+.hero p{
+color:var(--muted);
+font-size:13px;
+line-height:1.7;
+max-width:620px;
+margin:0
+}
+
+.stats{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:13px;
+margin-bottom:18px
+}
+
+.stat,.panel{
+background:linear-gradient(145deg,#121f33,#0d1728);
+border:1px solid var(--line);
+border-radius:15px
+}
+
+.stat{padding:15px 18px}
+
+.stat label{font-size:10px;color:var(--muted)}
+
+.stat b{
+display:block;
+font:600 24px "Space Grotesk";
+margin-top:7px
+}
+
+.stat small{color:#7486a1;font-size:10px}
+
+.layout{
+display:grid;
+grid-template-columns:minmax(0,1.55fr) minmax(250px,.8fr);
+gap:15px;
+align-items:start
+}
+
+.panel-head{
+padding:18px 20px 0;
+display:flex;
+justify-content:space-between;
+align-items:center
+}
+
+.panel-head b{font:600 15px "Space Grotesk"}
+
+.sub{
+font-size:10px;
+color:var(--muted);
+margin-top:5px
+}
+
+.panel-body{padding:18px 20px 20px}
+
+.fieldrow{
+display:flex;
+justify-content:space-between;
+margin-bottom:9px
+}
+
+.fieldrow label{font-size:11px;font-weight:700}
+.fieldrow span{font-size:10px;color:#7385a1}
+
+textarea{
+width:100%;
+height:125px;
+resize:vertical;
+background:#091322;
+border:1px solid #2a3e60;
+border-radius:12px;
+padding:15px;
+color:var(--text);
+font-size:13px;
+line-height:1.7;
+outline:none
+}
+
+textarea:focus{
+border-color:var(--blue);
+box-shadow:0 0 0 3px #7895ff1b
+}
+
+textarea::placeholder{color:#60718d}
+
+.actionrow{
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:12px;
+margin-top:10px
+}
+
+.tip{font-size:10px;color:#71839e}
+
+.primary{
+border:0;
+border-radius:10px;
+padding:12px 17px;
+background:linear-gradient(110deg,#8ba3ff,#55d5e2);
+color:#071321;
+font-size:11px;
+font-weight:700;
+box-shadow:0 8px 22px #5b9aff30
+}
+
+.primary:hover{transform:translateY(-1px)}
+.primary:disabled{opacity:.6}
+
+.examples{
+display:flex;
+gap:7px;
+flex-wrap:wrap;
+margin-top:15px
+}
+
+.example{
+background:#ffffff06;
+border:1px solid var(--line);
+border-radius:30px;
+padding:7px 10px;
+color:#a9bad3;
+font-size:10px
+}
+
+.example:hover{
+border-color:#51d5e577;
+color:white
+}
+
+.stack{display:grid;gap:14px}
+
+.info{padding:17px 18px}
+
+.info h3{
+font-size:13px;
+margin:0 0 15px
+}
+
+.feature{
+display:flex;
+gap:10px;
+margin:13px 0
+}
+
+.ico{
+width:30px;
+height:30px;
+flex:0 0 30px;
+border-radius:9px;
+background:#7895ff1d;
+color:#a9bcff;
+display:grid;
+place-items:center
+}
+
+.feature b{
+display:block;
+font-size:11px;
+margin:2px 0 4px
+}
+
+.feature span{
+display:block;
+color:var(--muted);
+font-size:10px;
+line-height:1.5
+}
+
+.safety{border-color:#f4bd6738}
+.safety .ico{background:#f4bd6718;color:var(--amber)}
+
+.results{
+display:none;
+margin-top:17px;
+overflow:hidden;
+animation:up .3s ease
+}
+
+@keyframes up{
+from{opacity:0;transform:translateY(8px)}
+to{opacity:1;transform:translateY(0)}
+}
+
+.result-head{
+padding:16px 18px;
+border-bottom:1px solid var(--line);
+display:flex;
+justify-content:space-between;
+gap:12px
+}
+
+.result-head b{font:600 14px "Space Grotesk"}
+
+.meta{
+font-size:9px;
+color:var(--muted);
+margin-top:5px;
+word-break:break-all
+}
+
+.badge{
+font-size:9px;
+color:var(--green);
+background:#55d6a015;
+border-radius:30px;
+padding:6px 9px;
+height:max-content
+}
+
+.badge.warn{
+color:var(--amber);
+background:#f4bd6718
+}
+
+.result-body{padding:16px 18px}
+
+.summary{
+font-size:11px;
+color:#c3d0e4;
+line-height:1.7;
+margin:0 0 13px
+}
+
+.steps{display:grid;gap:9px}
+
+.step{
+display:grid;
+grid-template-columns:27px 1fr auto;
+gap:10px;
+padding:11px;
+border:1px solid var(--line);
+border-radius:10px;
+background:#08132288
+}
+
+.num{
+height:26px;
+width:26px;
+border-radius:8px;
+background:#7895ff20;
+color:#aec0ff;
+display:grid;
+place-items:center;
+font-size:10px
+}
+
+.step b{
+font-size:11px;
+display:block;
+margin:2px 0 4px
+}
+
+.step p{
+font-size:10px;
+color:var(--muted);
+line-height:1.5;
+margin:0
+}
+
+.state{
+font-size:9px;
+color:var(--green);
+padding-top:4px;
+white-space:nowrap
+}
+
+.state.wait{color:var(--amber)}
+
+.approval{
+display:none;
+margin-top:12px;
+padding:12px;
+border:1px solid #f4bd6740;
+background:#f4bd670d;
+color:#f5d69e;
+border-radius:10px;
+font-size:10px;
+line-height:1.6
+}
+
+.logs{
+margin-top:14px;
+border:1px solid var(--line);
+border-radius:10px;
+overflow:hidden
+}
+
+.loghead{
+padding:10px 12px;
+font-size:10px;
+font-weight:700;
+background:#ffffff06
+}
+
+.log{
+padding:10px 12px;
+border-top:1px solid var(--line);
+display:flex;
+justify-content:space-between;
+gap:10px;
+font-size:10px;
+color:var(--muted)
+}
+
+.log strong{color:#dce7f7;font-weight:600}
+
+.view{display:none}
+
+.sectiontitle{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin:24px 0 12px
+}
+
+.sectiontitle h2{font-size:16px}
+
+.historyitem{
+padding:13px;
+border:1px solid var(--line);
+border-radius:10px;
+margin-bottom:9px;
+background:#08132288
+}
+
+.historyitem b{
+font-size:11px;
+display:block;
+overflow:hidden;
+text-overflow:ellipsis;
+white-space:nowrap
+}
+
+.historyitem span{
+font-size:10px;
+color:var(--muted);
+display:block;
+margin-top:5px
+}
+
+.empty{font-size:11px;color:var(--muted);padding:12px}
+
+footer{
+border-top:1px solid var(--line);
+margin-top:28px;
+padding-top:16px;
+color:#657894;
+font-size:9px;
+display:flex;
+justify-content:space-between
+}
+
+.toast{
+display:none;
+position:fixed;
+bottom:20px;
+right:20px;
+padding:12px 16px;
+border:1px solid var(--line);
+background:#182940;
+border-radius:10px;
+font-size:11px;
+z-index:10
+}
+
+@media(max-width:950px){
+main{padding:0 23px 35px}
+.sidebar{width:205px}
+main{margin-left:205px;width:calc(100% - 205px)}
+.layout{grid-template-columns:1fr}
+.stack{grid-template-columns:1fr 1fr}
+}
+
+@media(max-width:650px){
+.sidebar{width:62px;padding:18px 7px}
+.brand{padding:0 4px 25px}
+.brand b,.nav-label,.nav button span:last-child,.side-bottom{display:none}
+.nav button{justify-content:center;padding:12px 7px}
+.nav i{width:auto}
+main{margin-left:62px;width:calc(100% - 62px);padding:0 13px 30px}
+.hero{padding-top:29px}
+.stats{gap:7px}
+.stat{padding:12px 9px}
+.stat b{font-size:18px}
+.stat label{font-size:9px}
+.stack{grid-template-columns:1fr}
+.actionrow{align-items:stretch;flex-direction:column}
+.primary{width:100%}
+footer{gap:8px;flex-direction:column}
+.step{grid-template-columns:25px 1fr}
+.state{grid-column:2}
+}
 </style>
 </head>
 <body>
-<div class="wrap">
-<div class="tag">PS01 · AGENTIC WORKFLOW AUTOMATION</div>
-<h1>AgentFlow AI</h1>
-<p>
-Turn natural-language goals into structured workflows.
-Plan tasks, track execution and keep sensitive actions
-under human supervision.
-</p>
+<div class="app">
 
-<div class="panel">
-<span class="pill">AI Workflow Planner</span>
-<span class="pill">Human-in-the-loop</span>
-<span class="pill">Execution Tracking</span>
+<aside class="sidebar">
+ <div class="brand">
+  <div class="logo">✳</div>
+  <b>AgentFlow <span>AI</span></b>
+ </div>
 
-<h2>What do you want to get done?</h2>
-<textarea id="goal" maxlength="1000"
-placeholder="Example: Research three AI project management tools and prepare a comparison report."></textarea>
-<button id="runButton" onclick="runWorkflow()">
-Generate & Run Workflow
-</button>
-<div id="result"></div>
+ <div class="nav-label">Workspace</div>
+
+ <nav class="nav">
+  <button class="active" data-view="dashboard"
+   onclick="switchView('dashboard',this)">
+   <i>⌂</i><span>Dashboard</span>
+  </button>
+
+  <button data-view="workflows"
+   onclick="switchView('workflows',this)">
+   <i>⌘</i><span>Workflows</span>
+  </button>
+
+  <button data-view="history"
+   onclick="switchView('history',this)">
+   <i>◷</i><span>Run history</span>
+  </button>
+ </nav>
+
+ <div class="nav-label" style="margin-top:22px">Project</div>
+
+ <nav class="nav">
+  <button onclick="document.getElementById('safety').scrollIntoView({behavior:'smooth'})">
+   <i>◇</i><span>Safety & control</span>
+  </button>
+  <button onclick="toast('AgentFlow AI · Prototype v2.0')">
+   <i>ⓘ</i><span>About</span>
+  </button>
+ </nav>
+
+ <div class="side-bottom">
+  <div class="online">System operational</div>
+  <p>Planner ready · External actions are not performed by this demo.</p>
+ </div>
+</aside>
+
+<main>
+<header class="top">
+ <span>Workspace / <strong id="crumb">Dashboard</strong></span>
+ <span class="pill">● Prototype online</span>
+</header>
+
+<div class="content">
+
+<section class="hero">
+ <div class="eyebrow">PS01 · AGENTIC WORKFLOW AUTOMATION</div>
+
+ <h1>
+  <span class="gradient">Turn your ideas</span><br>
+  into organised workflows.
+ </h1>
+
+ <p>
+  Describe what you want to accomplish.
+  AgentFlow AI breaks your goal into clear steps,
+  shows the plan and flags actions that need human attention.
+ </p>
+</section>
+
+<section class="stats">
+ <div class="stat">
+  <label>Total workflow runs</label>
+  <b id="totalRuns">—</b>
+  <small>Recorded in this session</small>
+ </div>
+
+ <div class="stat">
+  <label>Planning engine</label>
+  <b style="font-size:19px">Ready</b>
+  <small>Keyword-based task routing</small>
+ </div>
+
+ <div class="stat">
+  <label>Safety layer</label>
+  <b style="font-size:19px;color:var(--green)">Enabled</b>
+  <small>Sensitive-action flagging</small>
+ </div>
+</section>
+
+<section id="dashboardView" class="layout">
+
+ <div>
+  <div class="panel">
+
+   <div class="panel-head">
+    <div>
+     <b>Create a new workflow</b>
+     <div class="sub">Start with a goal. We'll organise the steps.</div>
+    </div>
+    <span class="pill">✧ Planner</span>
+   </div>
+
+   <div class="panel-body">
+
+    <div class="fieldrow">
+     <label for="goal">YOUR GOAL</label>
+     <span>Natural language · 3–1000 characters</span>
+    </div>
+
+    <textarea id="goal" maxlength="1000"
+     placeholder="Example: Research three AI project management tools and prepare a comparison report..."></textarea>
+
+    <div class="actionrow">
+     <span class="tip">↳ Be clear about the outcome you want.</span>
+
+     <button class="primary" id="runButton"
+      onclick="runWorkflow()">
+      Generate workflow →
+     </button>
+    </div>
+
+    <div class="examples">
+     <button class="example"
+      onclick="example('Research three AI project management tools and compare their features')">
+      ⌕ Research & compare
+     </button>
+
+     <button class="example"
+      onclick="example('Draft an email inviting sponsors to our college event')">
+      ✉ Draft communication
+     </button>
+
+     <button class="example"
+      onclick="example('Prepare a project report with an outline and summary')">
+      ▤ Prepare a report
+     </button>
+    </div>
+
+    <div class="panel results" id="results">
+
+     <div class="result-head">
+      <div>
+       <b>Workflow overview</b>
+       <div class="meta" id="runMeta"></div>
+      </div>
+      <span class="badge" id="runBadge">Simulation complete</span>
+     </div>
+
+     <div class="result-body">
+
+      <p class="summary" id="summary"></p>
+
+      <div class="steps" id="steps"></div>
+
+      <div class="approval" id="approval"></div>
+
+      <div class="logs">
+       <div class="loghead">EXECUTION ACTIVITY</div>
+       <div id="logs"></div>
+      </div>
+
+     </div>
+    </div>
+
+   </div>
+  </div>
+ </div>
+
+ <div class="stack">
+
+  <div class="panel info">
+   <h3>How AgentFlow works</h3>
+
+   <div class="feature">
+    <div class="ico">⌕</div>
+    <div>
+     <b>01 · Understand</b>
+     <span>Your goal is analysed and assigned to a task category.</span>
+    </div>
+   </div>
+
+   <div class="feature">
+    <div class="ico">⌘</div>
+    <div>
+     <b>02 · Plan</b>
+     <span>The planner creates an ordered set of workflow steps.</span>
+    </div>
+   </div>
+
+   <div class="feature">
+    <div class="ico">◷</div>
+    <div>
+     <b>03 · Track</b>
+     <span>Review step status, results and execution activity.</span>
+    </div>
+   </div>
+  </div>
+
+  <div class="panel info safety" id="safety">
+   <h3>Human-in-the-loop control</h3>
+
+   <div class="feature">
+    <div class="ico">◇</div>
+    <div>
+     <b>People stay in control</b>
+     <span>Sensitive requests are flagged for human approval.</span>
+    </div>
+   </div>
+
+   <div class="feature">
+    <div class="ico">✓</div>
+    <div>
+     <b>Transparent by design</b>
+     <span>This demo simulates internal steps. It does not perform external actions.</span>
+    </div>
+   </div>
+  </div>
+
+ </div>
+</section>
+
+<section id="historyView" class="view">
+ <div class="sectiontitle">
+  <h2>Recent workflow runs</h2>
+  <button class="example" onclick="loadHistory()">↻ Refresh</button>
+ </div>
+
+ <div class="panel">
+  <div class="panel-body" id="historyList">
+   <div class="empty">Loading history...</div>
+  </div>
+ </div>
+</section>
+
+<section id="workflowsView" class="view">
+
+ <div class="sectiontitle">
+  <h2>Workflow categories</h2>
+  <span class="sub">Current planner logic</span>
+ </div>
+
+ <div class="stats" style="grid-template-columns:repeat(2,1fr)">
+
+  <div class="panel info">
+   <h3>⌕ Research & analysis</h3>
+   <div class="sub">Research, compare, find and analyse requests.</div>
+  </div>
+
+  <div class="panel info">
+   <h3>✉ Communication</h3>
+   <div class="sub">Email, message, reply and draft requests.</div>
+  </div>
+
+  <div class="panel info">
+   <h3>▤ Reports & documents</h3>
+   <div class="sub">Report, document, summary and writing requests.</div>
+  </div>
+
+  <div class="panel info">
+   <h3>⌘ General workflows</h3>
+   <div class="sub">Other goals receive a general task plan.</div>
+  </div>
+
+ </div>
+
+ <div class="panel info">
+  <h3>Prototype note</h3>
+  <p class="sub">
+   Categories are selected using keyword-based rules.
+   Execution is simulated; no external services are called.
+  </p>
+ </div>
+</section>
+
+<footer>
+ <span>AGENTFLOW AI · WORKFLOW STUDIO</span>
+ <span>Built for PS01 · Human oversight matters</span>
+</footer>
+
+</div>
+</main>
 </div>
 
-<div class="panel">
-<h2>How it works</h2>
-<div class="card">
-<b>1. Planner</b>
-<p>Understands the goal and creates ordered tasks.</p>
-</div>
-<div class="card">
-<b>2. Executor</b>
-<p>Simulates safe internal workflow steps.</p>
-</div>
-<div class="card">
-<b>3. Human Approval</b>
-<p>Flags sensitive actions for explicit user approval.</p>
-</div>
-<div class="card">
-<b>4. Quality Review</b>
-<p>Checks the workflow against the original objective.</p>
-</div>
-</div>
-
-<div class="panel">
-<h2>Safety and Transparency</h2>
-<p>
-AgentFlow AI is a demonstration system. It does not
-automatically send messages, delete data, make payments
-or perform external actions.
-</p>
-</div>
-</div>
+<div class="toast" id="toast"></div>
 
 <script>
-async function runWorkflow(){
- const goal=document.getElementById("goal").value.trim();
- const result=document.getElementById("result");
- const button=document.getElementById("runButton");
 
- if(goal.length<3){
-   result.innerHTML='<p class="error">Please enter a goal with at least 3 characters.</p>';
-   return;
- }
+function esc(v){
+ return String(v).replace(/[&<>"']/g,c=>({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#39;"
+ }[c]));
+}
 
- button.disabled=true;
- result.textContent="Planning and executing workflow...";
+function example(v){
+ document.getElementById("goal").value=v;
+ document.getElementById("goal").focus();
+}
+
+function toast(v){
+ let t=document.getElementById("toast");
+ t.textContent=v;
+ t.style.display="block";
+ clearTimeout(window.tt);
+ window.tt=setTimeout(()=>t.style.display="none",2500);
+}
+
+function switchView(v,b){
+
+ document.querySelectorAll(".nav button[data-view]")
+ .forEach(x=>x.classList.toggle("active",x===b));
+
+ document.getElementById("dashboardView").style.display=
+ v==="dashboard"?"grid":"none";
+
+ document.getElementById("historyView").style.display=
+ v==="history"?"block":"none";
+
+ document.getElementById("workflowsView").style.display=
+ v==="workflows"?"block":"none";
+
+ document.getElementById("crumb").textContent=
+ v==="dashboard"?"Dashboard":
+ v==="history"?"Run history":"Workflows";
+
+ if(v==="history")loadHistory();
+}
+
+async function stats(){
 
  try{
-   const response=await fetch("/api/run",{
-     method:"POST",
-     headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({goal:goal})
-   });
+  let r=await fetch("/api/history");
+  let d=await r.json();
 
-   const data=await response.json();
+  document.getElementById("totalRuns").textContent=d.total_runs;
 
-   if(!response.ok){
-     throw new Error(data.detail || "Workflow request failed.");
-   }
-
-   let html="<h2>Workflow Plan</h2>";
-
-   data.plan.forEach(task=>{
-     html+=`
-       <div class="step">
-         <b>${task.id}. ${escapeHTML(task.title)}</b>
-         <div>${escapeHTML(task.description)}</div>
-         <div class="status">Status: ${escapeHTML(task.status)}</div>
-       </div>`;
-   });
-
-   html+="<h2>Result</h2>";
-   html+=`<p>${escapeHTML(data.result.summary)}</p>`;
-
-   if(data.result.approval_required){
-     html+='<p class="error"><b>Human approval required:</b> No external action was performed.</p>';
-   }
-
-   html+=`<p class="small">${escapeHTML(data.result.safety_note)}</p>`;
-   html+=`<p class="small">Run ID: ${escapeHTML(data.run_id)}</p>`;
-   html+=`<p class="small">Created: ${escapeHTML(data.created_at)}</p>`;
-
-   html+="<h3>Execution Log</h3>";
-
-   data.result.execution_log.forEach(item=>{
-     html+=`<div class="card">
-       <b>${escapeHTML(item.step)}</b>
-       <div class="status">${escapeHTML(item.status)}</div>
-       <p>${escapeHTML(item.message)}</p>
-     </div>`;
-   });
-
-   result.innerHTML=html;
-
- }catch(error){
-   result.innerHTML='<p class="error">'+escapeHTML(error.message)+'</p>';
- }finally{
-   button.disabled=false;
+ }catch(e){
+  document.getElementById("totalRuns").textContent="—";
  }
 }
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,function(char){
-   return {
-     "&":"&amp;",
-     "<":"&lt;",
-     ">":"&gt;",
-     '"':"&quot;",
-     "'":"&#39;"
-   }[char];
- });
+async function loadHistory(){
+
+ let el=document.getElementById("historyList");
+
+ el.innerHTML='<div class="empty">Loading history...</div>';
+
+ try{
+
+  let r=await fetch("/api/history");
+  let d=await r.json();
+
+  document.getElementById("totalRuns").textContent=d.total_runs;
+
+  if(!d.runs.length){
+   el.innerHTML='<div class="empty">No runs yet. Create your first workflow from Dashboard.</div>';
+   return;
+  }
+
+  el.innerHTML=d.runs.slice().reverse().map(x=>`
+   <div class="historyitem">
+    <b>${esc(x.goal)}</b>
+    <span>
+     ${esc(new Date(x.created_at).toLocaleString())}
+     · ${esc(x.run_id.slice(0,8))}
+     · ${x.result.approval_required?"Approval flagged":"Simulation complete"}
+    </span>
+   </div>
+  `).join("");
+
+ }catch(e){
+
+  el.innerHTML='<div class="empty">Could not load history.</div>';
+ }
 }
+
+async function runWorkflow(){
+
+ let goal=document.getElementById("goal").value.trim();
+ let btn=document.getElementById("runButton");
+ let res=document.getElementById("results");
+
+ if(goal.length<3){
+  toast("Please enter at least 3 characters.");
+  return;
+ }
+
+ btn.disabled=true;
+ btn.textContent="Building workflow...";
+
+ res.style.display="block";
+
+ document.getElementById("summary").textContent=
+ "Analysing your goal and preparing the workflow...";
+
+ document.getElementById("steps").innerHTML="";
+ document.getElementById("logs").innerHTML="";
+ document.getElementById("approval").style.display="none";
+
+ try{
+
+  let r=await fetch("/api/run",{
+   method:"POST",
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({goal})
+  });
+
+  let d=await r.json();
+
+  if(!r.ok)throw new Error(d.detail||"Workflow request failed.");
+
+  document.getElementById("runMeta").textContent=
+   "Run "+d.run_id+" · "+new Date(d.created_at).toLocaleString();
+
+  document.getElementById("summary").textContent=d.result.summary;
+
+  let badge=document.getElementById("runBadge");
+
+  badge.textContent=d.result.approval_required?
+   "Approval flagged":"Simulation complete";
+
+  badge.className="badge"+
+   (d.result.approval_required?" warn":"");
+
+  document.getElementById("steps").innerHTML=d.plan.map(t=>`
+   <div class="step">
+    <div class="num">${esc(t.id)}</div>
+    <div>
+     <b>${esc(t.title)}</b>
+     <p>${esc(t.description)}</p>
+    </div>
+    <span class="state ${t.status==="awaiting_approval"?"wait":""}">
+     ${esc(t.status.replace("_"," "))}
+    </span>
+   </div>
+  `).join("");
+
+  if(d.result.approval_required){
+
+   let a=document.getElementById("approval");
+
+   a.style.display="block";
+
+   a.innerHTML=
+    "<b>Human attention required.</b> This request contains a sensitive-action keyword. No external action was performed.";
+  }
+
+  document.getElementById("logs").innerHTML=
+   d.result.execution_log.map(x=>`
+    <div class="log">
+     <span>
+      <strong>${esc(x.step)}</strong><br>
+      ${esc(x.message)}
+     </span>
+     <span>${esc(x.status)}</span>
+    </div>
+   `).join("");
+
+  await stats();
+
+  toast("Workflow plan generated.");
+
+ }catch(e){
+
+  document.getElementById("summary").textContent=e.message;
+  toast("Could not generate workflow.");
+
+ }finally{
+
+  btn.disabled=false;
+  btn.textContent="Generate workflow →";
+ }
+}
+
+stats();
+
 </script>
 </body>
 </html>
@@ -316,6 +1179,7 @@ function escapeHTML(value){
 
 @app.post("/api/run")
 def run_workflow(request: GoalRequest):
+
     goal = request.goal.strip()
 
     if not goal:
