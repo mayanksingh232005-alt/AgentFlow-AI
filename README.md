@@ -1,214 +1,199 @@
 # AgentFlow AI
 
-**AgentFlow AI** is a lightweight AI-assisted workflow planning and
-web-research prototype. It helps a user turn a natural-language goal
-into an organised sequence of tasks, review the proposed plan, and
-generate a research report from web search results.
+**AI-Powered Workflow Planning and Web Research Assistant**
 
-> **Prototype boundary:** AgentFlow AI proposes and records plans. It
-> does not actually send emails, make payments, delete files, publish
-> content, book services, or perform other external actions.
+AgentFlow AI is a lightweight AI-assisted workflow planning and web research prototype. It transforms natural-language goals into structured task sequences, enables human review of proposed workflows, and generates research reports using web search results.
 
-## Features
+**Live Demo:** https://prompt-wars-x-agent-x-2-0-nu.vercel.app/
 
--   **AI workflow planning:** Uses Groq-hosted language models to
-    convert a goal into a structured plan of tasks.
--   **Web research:** Searches the web with DDGS, collects result
-    snippets and source links, and asks a Groq model to prepare a
-    structured report.
--   **Search fallback:** Retries failed searches and tries a shorter
-    version of the user's query.
--   **Run history:** Stores workflow records in SQLite so history can
-    remain available after the server restarts.
--   **Human-in-the-loop review:** Flags goals containing selected
-    sensitive-action keywords and provides an approval/rejection review
-    flow.
--   **Dashboard:** A browser-based interface for creating workflows,
-    running research, viewing history, and reviewing safety information.
+**Backend:** https://promptwars-x-agent-x-2-0.onrender.com/
 
-## Technology stack
+---
 
-  Area                  Technology
-  --------------------- -----------------------
-  Backend API           Python, FastAPI
-  AI inference          Groq API
-  Web search            DDGS
-  Database              SQLite
-  Frontend              HTML, CSS, JavaScript
-  Data validation       Pydantic
-  Local configuration   python-dotenv
-  ASGI server           Uvicorn
+## 1. Key Features
 
-## Project structure
+- **AI Workflow Planning:** Uses Groq-hosted language models to convert user goals into structured, goal-specific tasks.
+- **Web Research:** Uses DDGS to search the web and collect relevant search-result snippets and source links.
+- **AI Research Summarisation:** Uses Groq to generate structured research reports from available search results.
+- **Search Fallback:** Retries unsuccessful searches and attempts a shorter query.
+- **Workflow History:** Stores workflow records using SQLite.
+- **Human-in-the-Loop Review:** Flags selected sensitive-action requests and records approval or rejection decisions.
+- **Interactive Dashboard:** Provides workflow generation, research, history, and safety-review functionality.
 
-A simplified view of the project files:
+> **Important:** AgentFlow AI is a planning and research prototype. It does not independently execute external actions such as sending emails, making payments, deleting files, publishing content, or booking services.
 
-``` text
+## 2. Technology Stack
+
+| Component | Technology |
+|---|---|
+| Backend | Python, FastAPI |
+| AI Inference | Groq API |
+| AI Model | openai/gpt-oss-120b |
+| Web Search | DDGS |
+| Database | SQLite |
+| Frontend | HTML, CSS, JavaScript |
+| Validation | Pydantic |
+| Configuration | python-dotenv |
+| Server | Uvicorn |
+| Deployment | Vercel and Render |
+
+## 3. Project Structure
+
+```text
 AgentFlow-AI/
-├── app.py                 # FastAPI application and dashboard
-├── research_agent.py     # Web search and AI research summarisation
-├── requirements.txt      # Python dependencies
-├── .env                  # Local secrets and model configuration (not committed)
+├── app.py
+├── research_agent.py
+├── requirements.txt
+├── README.md
 ├── .gitignore
-└── agentflow.db          # SQLite database created by the application
+├── docs/
+└── screenshots/
 ```
 
-The exact files may vary slightly depending on the current project
-version.
+The documentation and screenshots folders can contain the project's supporting materials.
 
-## Requirements
+## 4. How It Works
 
--   Windows, macOS, or Linux
--   Python 3.12 recommended for this project
--   Internet connection
--   Groq API key
+1. The user enters a natural-language goal.
+2. The FastAPI application sends the goal to Groq.
+3. The AI generates an ordered workflow containing relevant tasks.
+4. A safety keyword check identifies selected sensitive requests.
+5. The user can review and approve or reject a proposed plan.
+6. Workflow records and review decisions are stored in SQLite.
+7. For research requests, DDGS searches the web and returns result snippets.
+8. Groq summarises the available research results into a structured report.
+9. The dashboard displays the report and source links.
 
-## Setup
+## 5. Architecture
 
-### 1. Clone or download the repository
-
-``` bash
-git clone https://github.com/mayanksingh232005-alt/PromptWars-x-Agent-X-2.0.git
-cd PromptWars-x-Agent-X-2.0
-```
-
-If you downloaded the ZIP, open a terminal in the extracted project
-folder instead.
-
-### 2. Create a virtual environment (recommended)
-
-Windows:
-
-``` cmd
-py -3.12 -m venv .venv
-.venv\Scripts\activate
-```
-
-### 3. Install dependencies
-
-``` cmd
-py -3.12 -m pip install -r requirements.txt
-```
-
-### 4. Configure environment variables
-
-Create a file named `.env` in the project root:
-
-``` env
-GROQ_API_KEY=your_groq_api_key
-GROQ_MODEL=openai/gpt-oss-120b
-```
-
-Replace the placeholder with your own Groq API key. Keep `.env` private
-and never commit it to GitHub. If a key has ever been exposed, revoke it
-and create a new one.
-
-### 5. Start the application
-
-``` cmd
-py -3.12 -m uvicorn app:app --reload
-```
-
-Open the local dashboard:
-
-``` text
-http://127.0.0.1:8000
-```
-
-To stop the server, press `Ctrl + C` in the terminal.
-
-## How it works
-
-1.  The user enters a goal in the dashboard.
-2.  The FastAPI backend sends the goal to the Groq model.
-3.  The model returns a structured workflow plan.
-4.  AgentFlow checks the goal for selected sensitive-action keywords and
-    flags it for human review when needed.
-5.  Workflow information and review decisions are retained in the
-    application's SQLite history.
-6.  For a research request, the Research Agent searches for web results,
-    retries and tries a shorter query if needed, then sends available
-    snippets to Groq for summarisation.
-7.  The dashboard displays the report and the source links returned by
-    the search provider.
-
-## Architecture diagram
-
-``` mermaid
+```mermaid
 flowchart TD
-    U[User] --> UI[Web Dashboard<br/>HTML, CSS, JavaScript]
-    UI --> API[FastAPI Backend]
+    U[User] --> UI[Web Dashboard]
+    UI --> API[FastAPI Application]
 
     API --> PL[Workflow Planner]
-    PL --> G1[Groq API]
-    G1 --> PL
+    PL <--> G1[Groq API]
     PL --> SAFE[Safety Keyword Check]
-    SAFE --> REVIEW[Human Review<br/>Approve / Reject Plan]
-    REVIEW --> DB[(SQLite Run History)]
-    SAFE --> DB
-    DB --> API
-    API --> UI
+    SAFE --> REVIEW[Human Review]
+    REVIEW --> DB[(SQLite History)]
 
     UI --> RA[Research Agent]
     RA --> SEARCH[DDGS Web Search]
     SEARCH --> RA
-    RA --> G2[Groq API<br/>Report Summarisation]
-    G2 --> RA
+    RA <--> G2[Groq Summarisation]
     RA --> UI
+
+    DB --> API
+    API --> UI
 ```
 
-## Research limitations
+## 6. Local Installation and Setup
 
--   Search results depend on the availability and behaviour of the DDGS
-    search service. Retries and a shorter-query fallback improve
-    resilience but cannot guarantee results for every query.
--   Research reports are generated from search-result snippets, not a
-    complete extraction and verification of every linked webpage.
--   Source quality and coverage may vary. Users should open and verify
-    important sources before relying on the report.
--   Groq inference and web search require an internet connection and
-    valid service availability.
+### Requirements
 
-## Safety and scope
+- Python 3.12 recommended
+- Internet connection
+- Groq API key
 
-The current project is a planning and research prototype, not a fully
-autonomous agent that operates external services.
+### Step 1: Clone the repository
 
--   Workflow steps are proposed and displayed as planned tasks.
--   Sensitive-action keywords can trigger a human-review requirement.
--   Approving or rejecting a plan records the user's decision; it does
-    not itself execute the proposed external action.
--   No email, payment, file deletion, publishing, booking, or transfer
-    is performed by the current prototype.
+```bash
+git clone https://github.com/mayanksingh232005-alt/AgentFlow-AI.git
+cd AgentFlow-AI
+```
 
-## Future improvements
+### Step 2: Create a virtual environment
 
--   Add a second web-search provider as a fallback.
--   Improve source verification and retrieve full webpage content where
-    permitted.
--   Add more detailed test coverage and structured error reporting.
--   Connect external tools only with explicit permissions, safeguards,
-    and a separate confirmation step.
+Windows:
 
-## License
+```bash
+py -3.12 -m venv .venv
+.venv\Scripts\activate
+```
 
-Add the license selected for your project before public distribution.
+### Step 3: Install dependencies
 
+```bash
+py -3.12 -m pip install -r requirements.txt
+```
+
+### Step 4: Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-120b
+```
+
+Never commit your `.env` file or expose API keys publicly.
+
+### Step 5: Start the application
+
+```bash
+py -3.12 -m uvicorn app:app --reload
+```
+
+Open:
+
+http://127.0.0.1:8000
+
+API documentation:
+
+http://127.0.0.1:8000/docs
+
+## 7. API Endpoints
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| GET | `/` | Dashboard |
+| POST | `/api/run` | Generate a workflow |
+| POST | `/api/research` | Generate a research report |
+| GET | `/api/history` | Retrieve workflow history |
+| POST | `/api/runs/{run_id}/approval` | Record approval or rejection |
+| GET | `/health` | Health check |
+
+## 8. Deployment
+
+AgentFlow AI has been deployed using:
+
+- **Vercel:** Public application deployment.
+- **Render:** Separate FastAPI backend deployment.
+- **Groq:** Cloud-based AI inference.
+
+Deployment-specific environment variables must be configured securely in the respective hosting platforms.
+
+The Vercel deployment uses temporary `/tmp` storage for SQLite. Its history is not guaranteed to survive instance restarts. Persistent storage configuration is required for reliable long-term history.
+
+## 9. Research Limitations
+
+- Search results depend on DDGS availability.
+- Reports are generated from search-result snippets rather than complete extraction of every linked webpage.
+- Source quality and coverage can vary.
+- Important information should be verified using the original sources.
+- AI inference and web search require internet connectivity.
+
+## 10. Safety and Scope
+
+AgentFlow AI is a workflow planning and research prototype, not a fully autonomous execution system.
+
+- AI-generated tasks are proposed plans.
+- Selected sensitive actions trigger human review.
+- Approval records the user's decision only.
+- No external action is executed by the current prototype.
+
+## 11. Future Scope
+
+- Add additional search providers.
+- Improve source verification and webpage extraction.
+- Expand automated testing and error handling.
+- Add external integrations with explicit permissions and safeguards.
+- Introduce reliable persistent database storage.
+
+## 12. License
+
+No open-source license has been selected yet. A license can be added before public distribution.
 
 ---
 
-## Project Documentation
-
-Explore the technical documentation and implementation details of AgentFlow AI.
-
-- [Project Report (PDF)](./AgentFlow%20AI%20Project%20Report.pdf)
-- [System Architecture](./AgentFlow_Architecture.md)
-
-## Live Demo
-
-[Try AgentFlow AI](https://prompt-wars-x-agent-x-2-0-nu.vercel.app/)
-
-## Source Code
-
-[View GitHub Repository](https://github.com/mayanksingh232005-alt/PromptWars-x-Agent-X-2.0)
-
+**Developed as an academic AI project — AgentFlow AI.**
