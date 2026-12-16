@@ -193,3 +193,22 @@ autonomous agent that operates external services.
 ## License
 
 Add the license selected for your project before public distribution.
+
+
+---
+
+## Project Documentation
+
+Explore the technical documentation and implementation details of AgentFlow AI.
+
+- [Project Report (PDF)](./AgentFlow%20AI%20Project%20Report.pdf)
+- [System Architecture](./AgentFlow_Architecture.md)
+
+## Live Demo
+
+[Try AgentFlow AI](https://prompt-wars-x-agent-x-2-0-nu.vercel.app/)
+
+## Source Code
+
+[View GitHub Repository](https://github.com/mayanksingh232005-alt/PromptWars-x-Agent-X-2.0)
+
